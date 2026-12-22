@@ -1,21 +1,10 @@
+import rawCatalog from '../data/pricing-seed.json';
+
 export type QualityTolerance = 'strict' | 'balanced' | 'cost-first';
-export type TaskType = 'general' | 'coding' | 'reasoning' | 'extraction' | 'classification';
+export type TaskType = 'coding' | 'general' | 'reasoning' | 'extraction' | 'classification';
 export type RiskBand = 'none' | 'low' | 'medium' | 'high';
 
-export interface WorkloadLine {
-  id: string;
-  provider: string;
-  model: string;
-  requestsPerMonth: number;
-  avgInputTokens: number;
-  avgOutputTokens: number;
-  taskType: TaskType;
-  qualityTolerance: QualityTolerance;
-  repeatedPrefixPct: number;
-  deferrablePct: number;
-}
-
-export interface ModelPricing {
+export interface PricingModel {
   provider: string;
   model: string;
   input: number;
@@ -25,12 +14,33 @@ export interface ModelPricing {
   cacheWriteMultiplier: number;
   minCacheableTokens: number;
   qualityIndex: number;
-  sweBench?: number;
+  sweBench: number;
   source: string;
   checked: string;
 }
 
-export interface LeverSavings {
+export const catalog: PricingModel[] = rawCatalog as PricingModel[];
+
+export function getModelPricing(modelName: string): PricingModel | undefined {
+  return catalog.find((m) => m.model.toLowerCase() === modelName.toLowerCase());
+}
+
+export interface WorkloadLine {
+  id: string;
+  provider: string;
+  model: string;
+  taskType: TaskType;
+  requestsPerMonth: number;
+  avgInputTokens: number;
+  avgOutputTokens: number;
+  qualityTolerance: QualityTolerance;
+  repeatedPrefixPct: number;
+  deferrablePct: number;
+}
+
+export type WorkloadLineInput = WorkloadLine;
+
+export interface LineLevers {
   rightSizingSavings: number;
   routingSavings: number;
   batchSavings: number;
@@ -40,261 +50,58 @@ export interface LeverSavings {
 
 export interface LineOptimizationResult {
   lineId: string;
-  currentModel: string;
-  recommendedModel: string;
+  taskType: TaskType;
+  currentModel: PricingModel;
+  recommendedModel: PricingModel;
   currentMonthlyCost: number;
+  baselineMonthlyCost: number;
   optimizedMonthlyCost: number;
   monthlySavings: number;
-  savingsPercentage: number;
+  savingsMonthly: number;
+  savingsPct: number;
   qualityDelta: number;
   riskBand: RiskBand;
-  noSafeSaving: boolean;
   clearsFloor: boolean;
-  levers: LeverSavings;
-  topAlternatives: Array<{
-    model: string;
-    provider: string;
-    estimatedMonthlyCost: number;
-    qualityIndex: number;
+  appliedLevers: string[];
+  levers: LineLevers;
+  alternatives: {
+    model: PricingModel;
+    monthlyCost: number;
     qualityDelta: number;
     clearsFloor: boolean;
-  }>;
+  }[];
 }
+
+export type OptimizedLineResult = LineOptimizationResult;
 
 export interface WorkloadOptimizationSummary {
   totalBaselineMonthlyCost: number;
+  baselineTotalCost: number;
   totalOptimizedMonthlyCost: number;
-  totalMonthlySavings: number;
-  totalSavingsPercentage: number;
-  lineResults: LineOptimizationResult[];
+  optimizedTotalCost: number;
+  totalSavingsMonthly: number;
+  totalSavingsPct: number;
   waterfall: {
-    baseline: number;
-    afterRightSizing: number;
-    afterRouting: number;
-    afterBatch: number;
-    afterCache: number;
-    afterCommitted: number;
-    finalOptimized: number;
+    rightSizingSavings: number;
+    fastTierRoutingSavings: number;
+    batchSavings: number;
+    cachingSavings: number;
+    committedVolumeSavings: number;
+    netTotalSavings: number;
   };
+  lineResults: LineOptimizationResult[];
+  noSafeSaving: boolean;
 }
 
-export const catalog: ModelPricing[] = [
-  {
-    provider: 'OpenAI',
-    model: 'gpt-4o',
-    input: 2.5,
-    cachedInput: 1.25,
-    output: 10.0,
-    batchDiscount: 0.5,
-    cacheWriteMultiplier: 1.0,
-    minCacheableTokens: 1024,
-    qualityIndex: 89,
-    sweBench: 33.2,
-    source: 'https://platform.openai.com/docs/pricing',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'OpenAI',
-    model: 'gpt-4o-mini',
-    input: 0.15,
-    cachedInput: 0.075,
-    output: 0.6,
-    batchDiscount: 0.5,
-    cacheWriteMultiplier: 1.0,
-    minCacheableTokens: 1024,
-    qualityIndex: 74,
-    sweBench: 21.0,
-    source: 'https://platform.openai.com/docs/pricing',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'OpenAI',
-    model: 'o1',
-    input: 15.0,
-    cachedInput: 7.5,
-    output: 60.0,
-    batchDiscount: 0.5,
-    cacheWriteMultiplier: 1.0,
-    minCacheableTokens: 1024,
-    qualityIndex: 96,
-    sweBench: 48.9,
-    source: 'https://platform.openai.com/docs/pricing',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'OpenAI',
-    model: 'o1-mini',
-    input: 3.0,
-    cachedInput: 1.5,
-    output: 12.0,
-    batchDiscount: 0.5,
-    cacheWriteMultiplier: 1.0,
-    minCacheableTokens: 1024,
-    qualityIndex: 85,
-    sweBench: 41.6,
-    source: 'https://platform.openai.com/docs/pricing',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'Anthropic',
-    model: 'claude-3-5-sonnet',
-    input: 3.0,
-    cachedInput: 0.3,
-    output: 15.0,
-    batchDiscount: 0.5,
-    cacheWriteMultiplier: 1.25,
-    minCacheableTokens: 1024,
-    qualityIndex: 91,
-    sweBench: 49.0,
-    source: 'https://platform.claude.com/docs/en/about-claude/pricing',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'Anthropic',
-    model: 'claude-3-5-haiku',
-    input: 0.8,
-    cachedInput: 0.08,
-    output: 4.0,
-    batchDiscount: 0.5,
-    cacheWriteMultiplier: 1.25,
-    minCacheableTokens: 1024,
-    qualityIndex: 77,
-    sweBench: 28.0,
-    source: 'https://platform.claude.com/docs/en/about-claude/pricing',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'Google',
-    model: 'gemini-1.5-pro',
-    input: 1.25,
-    cachedInput: 0.3125,
-    output: 5.0,
-    batchDiscount: 0.5,
-    cacheWriteMultiplier: 1.0,
-    minCacheableTokens: 32768,
-    qualityIndex: 86,
-    sweBench: 32.0,
-    source: 'https://ai.google.dev/gemini-api/docs/pricing',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'Google',
-    model: 'gemini-1.5-flash',
-    input: 0.075,
-    cachedInput: 0.01875,
-    output: 0.3,
-    batchDiscount: 0.5,
-    cacheWriteMultiplier: 1.0,
-    minCacheableTokens: 32768,
-    qualityIndex: 72,
-    sweBench: 18.5,
-    source: 'https://ai.google.dev/gemini-api/docs/pricing',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'DeepSeek',
-    model: 'deepseek-chat-v3',
-    input: 0.14,
-    cachedInput: 0.014,
-    output: 0.28,
-    batchDiscount: 0.0,
-    cacheWriteMultiplier: 1.0,
-    minCacheableTokens: 64,
-    qualityIndex: 82,
-    sweBench: 31.0,
-    source: 'https://api-docs.deepseek.com/quick_start/pricing/',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'DeepSeek',
-    model: 'deepseek-reasoner-r1',
-    input: 0.55,
-    cachedInput: 0.14,
-    output: 2.19,
-    batchDiscount: 0.0,
-    cacheWriteMultiplier: 1.0,
-    minCacheableTokens: 64,
-    qualityIndex: 92,
-    sweBench: 49.2,
-    source: 'https://api-docs.deepseek.com/quick_start/pricing/',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'Mistral',
-    model: 'mistral-large-2411',
-    input: 2.0,
-    cachedInput: 2.0,
-    output: 6.0,
-    batchDiscount: 0.0,
-    cacheWriteMultiplier: 1.0,
-    minCacheableTokens: 0,
-    qualityIndex: 84,
-    sweBench: 29.2,
-    source: 'https://docs.mistral.ai/inference/pricing',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'Mistral',
-    model: 'mistral-small-2409',
-    input: 0.2,
-    cachedInput: 0.2,
-    output: 0.6,
-    batchDiscount: 0.0,
-    cacheWriteMultiplier: 1.0,
-    minCacheableTokens: 0,
-    qualityIndex: 71,
-    sweBench: 17.0,
-    source: 'https://docs.mistral.ai/inference/pricing',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'Groq',
-    model: 'llama-3.3-70b-versatile',
-    input: 0.59,
-    cachedInput: 0.59,
-    output: 0.79,
-    batchDiscount: 0.0,
-    cacheWriteMultiplier: 1.0,
-    minCacheableTokens: 0,
-    qualityIndex: 80,
-    sweBench: 24.5,
-    source: 'https://console.groq.com/docs/models',
-    checked: '2026-12-21'
-  },
-  {
-    provider: 'Groq',
-    model: 'llama-3.1-8b-instant',
-    input: 0.05,
-    cachedInput: 0.05,
-    output: 0.08,
-    batchDiscount: 0.0,
-    cacheWriteMultiplier: 1.0,
-    minCacheableTokens: 0,
-    qualityIndex: 61,
-    sweBench: 12.0,
-    source: 'https://console.groq.com/docs/models',
-    checked: '2026-12-21'
-  }
-];
+export type WorkloadOptimizationResult = WorkloadOptimizationSummary;
 
-export function getModelPricing(modelName: string): ModelPricing | undefined {
-  return catalog.find((m) => m.model === modelName);
-}
-
-export function calculateBaseCost(
-  pricing: ModelPricing,
-  requests: number,
-  avgInput: number,
-  avgOutput: number
-): number {
-  const totalInputMillions = (requests * avgInput) / 1_000_000;
-  const totalOutputMillions = (requests * avgOutput) / 1_000_000;
-  return totalInputMillions * pricing.input + totalOutputMillions * pricing.output;
-}
-
-export function getToleranceFloor(currentScore: number, tolerance: QualityTolerance): number {
-  const drop = tolerance === 'strict' ? 2 : tolerance === 'balanced' ? 7 : 12;
-  return Math.max(20, currentScore - drop);
+export function getToleranceFloor(qualityIndex: number, tolerance: QualityTolerance): number {
+  const drops: Record<QualityTolerance, number> = {
+    strict: 2,
+    balanced: 7,
+    'cost-first': 12,
+  };
+  return Math.max(20, qualityIndex - drops[tolerance]);
 }
 
 export function getRiskBand(qualityDelta: number): RiskBand {
@@ -304,200 +111,194 @@ export function getRiskBand(qualityDelta: number): RiskBand {
   return 'high';
 }
 
+export function calculateBaseCost(
+  model: PricingModel,
+  requests: number,
+  avgInputTokens: number,
+  avgOutputTokens: number
+): number {
+  const inCost = (requests * avgInputTokens * model.input) / 1_000_000;
+  const outCost = (requests * avgOutputTokens * model.output) / 1_000_000;
+  return inCost + outCost;
+}
+
 function isReasoningModel(modelName: string): boolean {
-  return modelName.includes('reasoner') || modelName.startsWith('o1');
+  const lower = modelName.toLowerCase();
+  return lower.includes('reasoner') || lower.startsWith('o1');
 }
 
 export function optimizeLine(line: WorkloadLine): LineOptimizationResult {
-  const currentPricing = getModelPricing(line.model);
-  if (!currentPricing) {
-    throw new Error('Model not found in pricing catalog: ' + line.model);
-  }
-
-  const currentCost = calculateBaseCost(
-    currentPricing,
+  const current = getModelPricing(line.model) || catalog[0];
+  const baselineCost = calculateBaseCost(
+    current,
     line.requestsPerMonth,
     line.avgInputTokens,
     line.avgOutputTokens
   );
 
-  const qualityFloor = getToleranceFloor(currentPricing.qualityIndex, line.qualityTolerance);
+  const floor = getToleranceFloor(current.qualityIndex, line.qualityTolerance);
 
-  // Evaluate candidates (reasoning models only eligible for reasoning tasks)
-  const allCandidates = catalog
-    .filter((candidate) => {
-      if (line.taskType !== 'reasoning' && isReasoningModel(candidate.model) && !isReasoningModel(line.model)) {
-        return false;
-      }
+  const candidates = catalog
+    .filter((m) => {
+      if (line.taskType !== 'reasoning' && isReasoningModel(m.model)) return false;
       return true;
     })
-    .map((candidate) => {
+    .map((m) => {
       const cost = calculateBaseCost(
-        candidate,
+        m,
         line.requestsPerMonth,
         line.avgInputTokens,
         line.avgOutputTokens
       );
-      const delta = candidate.qualityIndex - currentPricing.qualityIndex;
-      const clears = candidate.qualityIndex >= qualityFloor;
+      const delta = m.qualityIndex - current.qualityIndex;
       return {
-        pricing: candidate,
-        cost,
-        delta,
-        clears,
+        model: m,
+        monthlyCost: cost,
+        qualityDelta: delta,
+        clearsFloor: m.qualityIndex >= floor,
       };
-    });
+    })
+    .sort((a, b) => a.monthlyCost - b.monthlyCost);
 
-  const sortedAlternatives = [...allCandidates].sort((a, b) => a.cost - b.cost);
+  const bestSafe = candidates.find((c) => c.clearsFloor && c.monthlyCost <= baselineCost);
+  const target = bestSafe ? bestSafe.model : current;
+  const targetBaseCost = calculateBaseCost(
+    target,
+    line.requestsPerMonth,
+    line.avgInputTokens,
+    line.avgOutputTokens
+  );
 
-  const topAlternatives = sortedAlternatives
-    .filter((c) => c.pricing.model !== line.model)
-    .slice(0, 3)
-    .map((c) => ({
-      model: c.pricing.model,
-      provider: c.pricing.provider,
-      estimatedMonthlyCost: Number(c.cost.toFixed(2)),
-      qualityIndex: c.pricing.qualityIndex,
-      qualityDelta: c.delta,
-      clearsFloor: c.clears,
-    }));
-
-  const bestRightSize = sortedAlternatives.find((c) => c.clears && c.cost <= currentCost);
-
-  let activeModelPricing = currentPricing;
+  const appliedLevers: string[] = [];
   let rightSizingSavings = 0;
-  let noSafeSaving = false;
-
-  if (bestRightSize && bestRightSize.cost < currentCost) {
-    activeModelPricing = bestRightSize.pricing;
-    rightSizingSavings = currentCost - bestRightSize.cost;
-  } else {
-    const cheaperUnsafe = sortedAlternatives.some((c) => c.cost < currentCost && !c.clears);
-    if (cheaperUnsafe || sortedAlternatives.filter((c) => c.cost < currentCost).length === 0) {
-      noSafeSaving = true;
-    }
-  }
-
-  let runningCost = currentCost - rightSizingSavings;
-
   let routingSavings = 0;
-  if (noSafeSaving && line.qualityTolerance !== 'strict') {
-    const fastTier = catalog.find((c) => c.qualityIndex >= 70 && c.input < activeModelPricing.input && !isReasoningModel(c.model));
-    if (fastTier) {
-      const routedVolume = 0.25;
-      const baseForRouted = calculateBaseCost(
-        activeModelPricing,
-        line.requestsPerMonth * routedVolume,
-        line.avgInputTokens,
-        line.avgOutputTokens
-      );
-      const costOnFast = calculateBaseCost(
-        fastTier,
-        line.requestsPerMonth * routedVolume,
-        line.avgInputTokens,
-        line.avgOutputTokens
-      );
-      if (costOnFast < baseForRouted) {
-        routingSavings = baseForRouted - costOnFast;
-        runningCost -= routingSavings;
-        noSafeSaving = false;
-      }
+
+  if (target.model !== current.model) {
+    rightSizingSavings = Math.max(0, baselineCost - targetBaseCost);
+    appliedLevers.push(`Right-Sizing -> ${target.model}`);
+  }
+
+  let postRightSizingCost = targetBaseCost;
+
+  if (target.model === current.model) {
+    const fastTierCandidate = candidates.find((c) => c.monthlyCost < baselineCost);
+    if (fastTierCandidate) {
+      routingSavings = (baselineCost - fastTierCandidate.monthlyCost) * 0.25;
+      postRightSizingCost = baselineCost - routingSavings;
+      appliedLevers.push(`Fast-Tier Routing (25% to ${fastTierCandidate.model.model})`);
     }
   }
 
-  const deferrableFraction = Math.min(100, Math.max(0, line.deferrablePct)) / 100;
+  const deferrableSlice = Math.min(100, Math.max(0, line.deferrablePct)) / 100;
   let batchSavings = 0;
-  if (deferrableFraction > 0 && activeModelPricing.batchDiscount > 0) {
-    const batchableCost = runningCost * deferrableFraction;
-    batchSavings = batchableCost * activeModelPricing.batchDiscount;
-    runningCost -= batchSavings;
+  if (deferrableSlice > 0 && target.batchDiscount > 0) {
+    batchSavings = postRightSizingCost * deferrableSlice * target.batchDiscount;
+    appliedLevers.push(`Batch API (${line.deferrablePct}% deferrable at ${target.batchDiscount * 100}% off)`);
   }
+  const postBatchCost = postRightSizingCost - batchSavings;
 
-  const synchronousFraction = 1 - deferrableFraction;
-  const prefixFraction = Math.min(100, Math.max(0, line.repeatedPrefixPct)) / 100;
+  const syncSlice = 1 - deferrableSlice;
   let cacheSavings = 0;
+  const minCache = target.minCacheableTokens || 1024;
 
   if (
-    prefixFraction > 0 &&
-    synchronousFraction > 0 &&
-    line.avgInputTokens >= activeModelPricing.minCacheableTokens &&
-    activeModelPricing.cachedInput < activeModelPricing.input
+    line.avgInputTokens >= minCache &&
+    line.repeatedPrefixPct > 0 &&
+    syncSlice > 0 &&
+    target.cachedInput < target.input
   ) {
-    const syncRequests = line.requestsPerMonth * synchronousFraction;
-    const cachedInputMillions = (syncRequests * line.avgInputTokens * prefixFraction) / 1_000_000;
-    const inputDiffPerMillion = activeModelPricing.input - activeModelPricing.cachedInput;
-    cacheSavings = cachedInputMillions * inputDiffPerMillion;
-    runningCost = Math.max(0, runningCost - cacheSavings);
+    const cachePct = Math.min(100, Math.max(0, line.repeatedPrefixPct)) / 100;
+    const cachedTokens = line.avgInputTokens * cachePct;
+    const savingPerM = target.input - target.cachedInput;
+    const savingPerReq = (cachedTokens * savingPerM) / 1_000_000;
+    cacheSavings = savingPerReq * line.requestsPerMonth * syncSlice;
+    appliedLevers.push(`Prompt Caching (${line.repeatedPrefixPct}% cached prefix)`);
   }
+  const postCacheCost = Math.max(0, postBatchCost - cacheSavings);
 
-  let committedSavings = 0;
-  if (runningCost > 1000) {
-    committedSavings = runningCost * 0.20;
-    runningCost -= committedSavings;
-  }
-
-  const totalSavings = currentCost - runningCost;
-  const qualityDelta = activeModelPricing.qualityIndex - currentPricing.qualityIndex;
+  const delta = target.qualityIndex - current.qualityIndex;
+  const riskBand = getRiskBand(delta);
+  const totalSavings = Math.max(0, baselineCost - postCacheCost);
+  const savingsPct = baselineCost > 0 ? (totalSavings / baselineCost) * 100 : 0;
 
   return {
     lineId: line.id,
-    currentModel: line.model,
-    recommendedModel: activeModelPricing.model,
-    currentMonthlyCost: Number(currentCost.toFixed(2)),
-    optimizedMonthlyCost: Number(runningCost.toFixed(2)),
-    monthlySavings: Number(totalSavings.toFixed(2)),
-    savingsPercentage: Number(((totalSavings / (currentCost || 1)) * 100).toFixed(1)),
-    qualityDelta,
-    riskBand: getRiskBand(qualityDelta),
-    noSafeSaving: totalSavings <= 0,
-    clearsFloor: activeModelPricing.qualityIndex >= qualityFloor,
+    taskType: line.taskType,
+    currentModel: current,
+    recommendedModel: target,
+    currentMonthlyCost: baselineCost,
+    baselineMonthlyCost: baselineCost,
+    optimizedMonthlyCost: postCacheCost,
+    monthlySavings: totalSavings,
+    savingsMonthly: totalSavings,
+    savingsPct,
+    qualityDelta: delta,
+    riskBand,
+    clearsFloor: target.qualityIndex >= floor,
+    appliedLevers,
     levers: {
-      rightSizingSavings: Number(rightSizingSavings.toFixed(2)),
-      routingSavings: Number(routingSavings.toFixed(2)),
-      batchSavings: Number(batchSavings.toFixed(2)),
-      cacheSavings: Number(cacheSavings.toFixed(2)),
-      committedSavings: Number(committedSavings.toFixed(2)),
+      rightSizingSavings,
+      routingSavings,
+      batchSavings,
+      cacheSavings,
+      committedSavings: 0,
     },
-    topAlternatives,
+    alternatives: candidates.slice(0, 3),
   };
 }
 
 export function optimizeWorkload(lines: WorkloadLine[]): WorkloadOptimizationSummary {
   const lineResults = lines.map(optimizeLine);
 
-  const totalBaselineMonthlyCost = lineResults.reduce((sum, r) => sum + r.currentMonthlyCost, 0);
-  const totalOptimizedMonthlyCost = lineResults.reduce((sum, r) => sum + r.optimizedMonthlyCost, 0);
-  const totalMonthlySavings = totalBaselineMonthlyCost - totalOptimizedMonthlyCost;
-  const totalSavingsPercentage = totalBaselineMonthlyCost > 0
-    ? Number(((totalMonthlySavings / totalBaselineMonthlyCost) * 100).toFixed(1))
-    : 0;
+  let baselineTotal = 0;
+  let totalRightSizing = 0;
+  let totalFastTier = 0;
+  let totalBatch = 0;
+  let totalCaching = 0;
 
-  const rightSizeTotal = lineResults.reduce((sum, r) => sum + r.levers.rightSizingSavings, 0);
-  const routingTotal = lineResults.reduce((sum, r) => sum + r.levers.routingSavings, 0);
-  const batchTotal = lineResults.reduce((sum, r) => sum + r.levers.batchSavings, 0);
-  const cacheTotal = lineResults.reduce((sum, r) => sum + r.levers.cacheSavings, 0);
-  const committedTotal = lineResults.reduce((sum, r) => sum + r.levers.committedSavings, 0);
+  for (let i = 0; i < lineResults.length; i++) {
+    const r = lineResults[i];
+    baselineTotal += r.currentMonthlyCost;
+    totalRightSizing += r.levers.rightSizingSavings;
+    totalFastTier += r.levers.routingSavings;
+    totalBatch += r.levers.batchSavings;
+    totalCaching += r.levers.cacheSavings;
+  }
 
-  const afterRightSizing = totalBaselineMonthlyCost - rightSizeTotal;
-  const afterRouting = afterRightSizing - routingTotal;
-  const afterBatch = afterRouting - batchTotal;
-  const afterCache = afterBatch - cacheTotal;
-  const afterCommitted = afterCache - committedTotal;
+  const netAfterCaching = Math.max(
+    0,
+    baselineTotal - totalRightSizing - totalFastTier - totalBatch - totalCaching
+  );
+
+  let committedVolumeSavings = 0;
+  if (netAfterCaching > 1000) {
+    committedVolumeSavings = netAfterCaching * 0.20;
+  }
+
+  const finalOptimizedTotal = Math.max(0, netAfterCaching - committedVolumeSavings);
+  const netTotalSavings = Math.max(0, baselineTotal - finalOptimizedTotal);
+  const totalSavingsPct = baselineTotal > 0 ? (netTotalSavings / baselineTotal) * 100 : 0;
+
+  const noSafeSaving =
+    lineResults.every((r) => r.monthlySavings <= 0.01) ||
+    lineResults.every((r) => r.riskBand === 'high');
 
   return {
-    totalBaselineMonthlyCost: Number(totalBaselineMonthlyCost.toFixed(2)),
-    totalOptimizedMonthlyCost: Number(totalOptimizedMonthlyCost.toFixed(2)),
-    totalMonthlySavings: Number(totalMonthlySavings.toFixed(2)),
-    totalSavingsPercentage,
-    lineResults,
+    totalBaselineMonthlyCost: baselineTotal,
+    baselineTotalCost: baselineTotal,
+    totalOptimizedMonthlyCost: finalOptimizedTotal,
+    optimizedTotalCost: finalOptimizedTotal,
+    totalSavingsMonthly: netTotalSavings,
+    totalSavingsPct,
     waterfall: {
-      baseline: Number(totalBaselineMonthlyCost.toFixed(2)),
-      afterRightSizing: Number(afterRightSizing.toFixed(2)),
-      afterRouting: Number(afterRouting.toFixed(2)),
-      afterBatch: Number(afterBatch.toFixed(2)),
-      afterCache: Number(afterCache.toFixed(2)),
-      afterCommitted: Number(afterCommitted.toFixed(2)),
-      finalOptimized: Number(totalOptimizedMonthlyCost.toFixed(2)),
+      rightSizingSavings: totalRightSizing,
+      fastTierRoutingSavings: totalFastTier,
+      batchSavings: totalBatch,
+      cachingSavings: totalCaching,
+      committedVolumeSavings,
+      netTotalSavings,
     },
+    lineResults,
+    noSafeSaving,
   };
 }
