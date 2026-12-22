@@ -83,7 +83,10 @@ export const WorkloadForm: React.FC<WorkloadFormProps> = ({
         reset({ lines: parsed.lines });
       }
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Could not parse text. Please adjust manually below.';
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Could not parse text. Please adjust manually below.';
       setIntakeError(message);
     } finally {
       setIsIntaking(false);
@@ -94,7 +97,9 @@ export const WorkloadForm: React.FC<WorkloadFormProps> = ({
     onSubmit(data);
   };
 
-  const providers: string[] = Array.from(new Set(catalog.map((m: PricingModel) => m.provider)));
+  const providers: string[] = Array.from(
+    new Set(catalog.map((m: PricingModel) => m.provider))
+  );
 
   return (
     <div className="space-y-8">
@@ -131,7 +136,9 @@ export const WorkloadForm: React.FC<WorkloadFormProps> = ({
           {fields.map((field, index) => {
             const selectedProvider = watch(`lines.${index}.provider`);
             const availableModels = catalog.filter(
-              (m: PricingModel) => !selectedProvider || m.provider.toLowerCase() === selectedProvider.toLowerCase()
+              (m: PricingModel) =>
+                !selectedProvider ||
+                m.provider.toLowerCase() === selectedProvider.toLowerCase()
             );
 
             return (
@@ -333,3 +340,5 @@ export const WorkloadForm: React.FC<WorkloadFormProps> = ({
     </div>
   );
 };
+
+export default WorkloadForm;
