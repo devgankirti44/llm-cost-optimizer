@@ -82,8 +82,9 @@ export const WorkloadForm: React.FC<WorkloadFormProps> = ({
       if (parsed.lines && parsed.lines.length > 0) {
         reset({ lines: parsed.lines });
       }
-    } catch (err: any) {
-      setIntakeError(err.message || 'Could not parse text. Please adjust manually below.');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Could not parse text. Please adjust manually below.';
+      setIntakeError(message);
     } finally {
       setIsIntaking(false);
     }
@@ -332,5 +333,3 @@ export const WorkloadForm: React.FC<WorkloadFormProps> = ({
     </div>
   );
 };
-
-export default WorkloadForm;

@@ -38,7 +38,7 @@ export const BranchCTAs: React.FC<{ result: WorkloadOptimizationSummary }> = ({ 
           onClick={() => window.print()}
           className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-medium rounded-lg transition"
         >
-          Export Report (PDF)
+          Export Report (PDF: -${result.totalSavingsMonthly.toFixed(0)}/mo)
         </button>
       </div>
 
