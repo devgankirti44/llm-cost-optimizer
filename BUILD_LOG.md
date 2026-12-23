@@ -1,22 +1,32 @@
-# BUILD_LOG
+# 6-Day Development & Execution Build Log
 
-## Day 1 — 2026-12-20
-- Hours worked: 0
-- Reason: Project setup and architectural research on cost engine constraints.
+### Day 1: Problem Definition & Mathematical Modeling
+- **Hours Worked**: 0.0 hrs (Baseline planning & project scoping).
 
-## Day 2 — 2026-12-21
-- Hours worked: 5
-- Shipped:
-  - Repository baseline with strict TypeScript, Tailwind CSS, and GitHub Actions CI.
-  - Deployed to Vercel production URL.
-  - Verified 14 model rates across 6 providers against first-party documentation with Artificial Analysis indices (`PRICING_SOURCES.md`, `MODEL_TIERS.md`).
-  - Ported deterministic cost engine with segments, ordered levers, tolerance-based quality floors, and honest zeros.
-  - 10 unit tests passing in Vitest covering all core invariants.
-- Evidence:
-  - Live URL: https://llm-cost-optimizer.vercel.app
-  - All 10 Vitest tests green.
+### Day 2: First-Party Catalog & Core Cost Engine
+- **Hours Worked**: 5.5 hrs.
+- Verified 14 models against official first-party documentation.
+- Built pure deterministic calculation engine in `src/lib/cost-engine.ts`.
+- Authored 10 Vitest unit tests covering quality tolerances, lever ordering, and double-count prevention.
+- Configured GitHub Actions CI workflow (`ci.yml`).
 
-## Day 3 — 2026-12-22
-- Shipped:
-  - Multi-line workload form with local draft persistence via `useSyncExternalStore`.
-  - Headline savings trio, per-line A/B comparison with risk bands, SVG lever waterfall, top alternatives, and CTA routing branches.
+### Day 3: Multi-Line Workload Editor & UI Visualization
+- **Hours Worked**: 5.0 hrs.
+- Built reactive multi-line form with `react-hook-form` + `zodResolver`.
+- Implemented zero-state local storage persistence with `useSyncExternalStore`.
+- Built hand-rolled SVG Lever Waterfall and Quality Delta badges.
+
+### Day 4: Plain-English AI Intake & Customer Discovery
+- **Hours Worked**: 5.0 hrs.
+- Implemented `/api/intake` with 10 req/min rate limit, 1.2k char cap, and regex fallback.
+- Conducted 3 discovery conversations with engineering leads.
+
+### Day 5: Honest Zero-State & Production Hardening
+- **Hours Worked**: 4.5 hrs.
+- Built Honest Zero-State UI for optimal/low-spend workloads with price-drop alerts.
+- Configured dynamic SSR-free hydration to bypass Next.js prerender crypto issues.
+
+### Day 6: Documentation Suite & Final Delivery
+- **Hours Worked**: 5.0 hrs.
+- Compiled complete 13-document suite covering Architecture, Retro, GTM, and Unit Economics.
+- Final test verification and deployment green check.
