@@ -1,59 +1,48 @@
 # Deterministic LLM Cost Optimizer
 
-A deterministic, first-party verified cost optimization engine for OpenAI, Anthropic, Gemini, DeepSeek, Mistral, and Groq inference workloads.
+A deterministic, first-party verified cost optimization engine for OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, and Groq inference workloads.
 
-🔗 **Live Deployment**: [https://llm-cost-optimizer.vercel.app](https://llm-cost-optimizer.vercel.app)  
-📊 **Repository**: [https://github.com/devgankirti44/llm-cost-optimizer](https://github.com/devgankirti44/llm-cost-optimizer)
+🔗 **Live Deployment:** [https://llm-cost-optimizer.vercel.app](https://llm-cost-optimizer.vercel.app)  
+📊 **Repository:** [https://github.com/devgankirti44/llm-cost-optimizer](https://github.com/devgankirti44/llm-cost-optimizer)
 
 ---
 
 ## Key Capabilities
 
-1. **Ordered Sequential Levers**: Calculates non-overlapping savings across Model Right-Sizing, Fast-Tier Traffic Routing, 24hr Batch APIs, Prefix Prompt Caching, and Volume Commitments.
-2. **Quality Preservation Floors**: Calibrated against the Artificial Analysis Intelligence Index to guarantee safe recommendations without output degradation.
-3. **Honest Zero-State**: Transparently identifies workloads that are already optimal or too small (<$50/mo) to justify architectural overhead.
-4. **Plain-English AI Intake**: Parse complex architecture descriptions into structured form inputs with edge rate limiting and zero-dependency regex fallback.
+- **Ordered Sequential Levers:** Calculates non-overlapping savings across Model Right-Sizing, Fast-Tier Traffic Routing, 24hr Batch APIs, Prefix Prompt Caching, and Volume Commitments.
+- **Quality Preservation Floors:** Calibrated against the Artificial Analysis Intelligence Index and SWE-bench Verified to guarantee safe recommendations without output degradation.
+- **Honest Zero-State:** Transparently identifies workloads that are already optimal or too small (<$50/mo) to justify architectural overhead.
+- **Plain-English AI Intake:** Parses unstructured architecture descriptions into structured form inputs with edge rate limiting (10 req/min/IP), a 1,200-character cap, and zero-dependency regex fallback.
+- **Client-First Persistence:** Automatically persists workload drafts across browser reloads via `useSyncExternalStore` without requiring a database.
 
 ---
 
 ## 5 Core Architectural Decisions
 
-1. **Pure Deterministic Engine**: The pricing math is executed with zero LLM hallucinations in pure TypeScript.
-2. **Sequential Cost Slicing**: Batch discounts apply only to deferrable traffic; prompt caching applies only to the synchronous remainder.
-3. **Quality Tolerances as Mathematical Bounds**: Floor is computed as $\max(20, \text{Score} - \Delta)$, preventing catastrophic downgrades.
-4. **Client-First Persistence**: Drafts persist locally via `useSyncExternalStore` without database dependencies.
-5. **Universal Fallback Architecture**: The natural language intake falls back to regex matching if LLM parsing times out.
+1. **Pure Deterministic Calculation Engine:** All pricing and discount calculations are executed as pure, synchronous TypeScript functions with zero LLM math hallucinations.
+2. **Sequential Cost Slicing:** Levers execute in strict priority order (Right-Sizing $\to$ Fast-Tier $\to$ Batch $\to$ Cache $\to$ Volume Commit). Batch discounts apply only to deferrable traffic; prompt caching applies only to the synchronous remainder.
+3. **Quality Tolerances as Mathematical Bounds:** Quality floors are enforced as $\text{Floor} = \max(20, \text{Score} - \Delta)$, preventing catastrophic downgrades under Strict ($-2$), Balanced ($-7$), or Cost-First ($-12$) tolerances.
+4. **Client-First Draft Hydration:** Workload drafts sync directly with `localStorage` via a custom external store listener, avoiding server hydration mismatches and database overhead.
+5. **Resilient AI Intake Fallback:** The intake API automatically falls back to deterministic regex pattern matching if the LLM provider fails, times out, or exceeds rate limits.
 
 ---
 
 ## Local Development Quickstart
 
 ```bash
-# 1. Install dependencies
+# 1. Clone repository
+git clone https://github.com/devgankirti44/llm-cost-optimizer.git
+cd llm-cost-optimizer
+
+# 2. Install dependencies
 pnpm install
 
-# 2. Run unit tests
+# 3. Run unit test suite (10/10 passing)
 pnpm test
 
-# 3. Typecheck
+# 4. Typecheck and lint
 pnpm typecheck
+pnpm lint
 
-# 4. Start development server
+# 5. Start development server
 pnpm dev
-```
-
----
-
-## Documentation Suite
-
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — Mathematical engine specification & flow
-- [RETRO.md](./RETRO.md) — 5-question engineering retrospective
-- [PRICING_SOURCES.md](./PRICING_SOURCES.md) — 14 first-party verified pricing rows
-- [MODEL_TIERS.md](./MODEL_TIERS.md) — Benchmark scores & quality floor tolerance
-- [CUSTOMER_CONVERSATIONS.md](./CUSTOMER_CONVERSATIONS.md) — 3 engineering lead interviews
-- [GTM.md](./GTM.md) — Go-to-market strategy & funnel
-- [UNIT_ECONOMICS.md](./UNIT_ECONOMICS.md) — Cost per report & proxy LTV model
-- [METRICS.md](./METRICS.md) — North Star and activation funnel
-- [PROMPTS.md](./PROMPTS.md) — AI intake prompt & safety caps
-- [BUILD_LOG.md](./BUILD_LOG.md) — 6-day engineering log
-- [TESTS.md](./TESTS.md) — Vitest test evidence
